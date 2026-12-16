@@ -76,7 +76,7 @@
     await http('/rest/v1/pd_project_members',{method:'POST',body:{project_id:p.id,user_id:state.user.id,email:state.user.email,display_name:state.user.user_metadata?.full_name||state.user.email,role:'owner'},prefer:'return=minimal'});
     state.memberships=await listMemberships();state.memberships[0]??={project_id:p.id,role:'owner',project:p};
     const fresh=clone(state.initial||{tasks:[],risks:[],gates:[],pir:[],curve:[]});
-    fresh.tasks=localTasks(fresh).map(t=>({...t,assignee_id:t.assignee_id||state.members.find(m=>m.display_name===t.owner||m.email===t.owner)?.user_id||state.user.id}));fresh.risks=localRisks(fresh).map(r=>({...r,owner_id:r.owner_id||state.user.id}));fresh.gates=localGates(fresh);fresh.pir=localPir(fresh);fresh.curve=[];
+    const prefix=p.id.slice(0,8);fresh.tasks=localTasks(fresh).map(t=>({...t,id:`${prefix}-${t.id}`,assignee_id:t.assignee_id||state.members.find(m=>m.display_name===t.owner||m.email===t.owner)?.user_id||state.user.id}));fresh.risks=localRisks(fresh).map(r=>({...r,id:`${prefix}-${r.id}`,owner_id:r.owner_id||state.user.id}));fresh.gates=localGates(fresh).map(g=>({...g,id:`${prefix}-${g.id}`}));fresh.pir=localPir(fresh);fresh.curve=[];
     state.project=p;state.role='owner';state.members=[{project_id:p.id,user_id:state.user.id,email:state.user.email,display_name:state.user.user_metadata?.full_name||state.user.email,role:'owner'}];
     state.data={tasks:[],risks:[],gates:[],pir:[],curve:[]};state.baseline=clone(state.data);
     await syncData(fresh);
@@ -87,7 +87,7 @@
     const select=document.getElementById('projectPick');if(select){select.innerHTML=state.memberships.map(m=>`<option value="${esc(m.project_id)}" ${m.project_id===state.project?.id?'selected':''}>${esc(m.project?.name||state.project?.name||'Project')}</option>`).join('');select.onchange=()=>loadProject(select.value).catch(err=>showMessage(err.message))}
     const badge=document.getElementById('accountBadge');if(badge)badge.textContent=`${state.user.email} · ${friendlyRole(state.role)}`;
     const avatar=document.getElementById('avatar');if(avatar)avatar.textContent=(state.user.user_metadata?.full_name||state.user.email||'PD').split(/[ @._-]/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-    const add=document.getElementById('quickAdd'),create=document.getElementById('newBtn');const manager=['owner','pm','product_owner'].includes(state.role);if(add)add.classList.toggle('hidden',!manager);if(create)create.classList.toggle('hidden',!manager);
+    const add=document.getElementById('quickAdd'),create=document.getElementById('newBtn');const manager=['owner','pm','product_owner'].includes(state.role);if(add)add.classList.toggle('hidden',!manager);if(create)create.classList.toggle('hidden',!manager);const capture=document.getElementById('captureCurve');if(capture)capture.classList.toggle('hidden',!['owner','pm'].includes(state.role));
   }
   async function afterLogin(){
     state.user=await getUser();if(!state.user){storeSession(null);showGate('Masuk ke workspace','Masukkan email untuk menerima magic link.');return}
@@ -108,7 +108,7 @@
   }
   async function syncData(data){
     if(!state.project||!state.user)throw new Error('Pilih proyek terlebih dahulu.');const r=rowsFor(data),byName=new Map(state.sprints.map(x=>[x.name,x]));
-    const sprintRows=[];for(const name of r.sprintNames){let sprint=byName.get(name);if(!sprint){sprint={id:crypto.randomUUID(),project_id:state.project.id,name,goal:'',status:'planned'};byName.set(name,sprint)}sprintRows.push(sprint)}
+    for(const name of r.sprintNames){let sprint=byName.get(name);if(!sprint){sprint={id:crypto.randomUUID(),project_id:state.project.id,name,goal:'',status:'planned'};byName.set(name,sprint)}}const sprintRows=[...byName.values()];
     await writeChanged('pd_sprints',sprintRows,state.baselineSprints||[]);
     state.sprints=[...byName.values()];const sprintId=new Map(state.sprints.map(x=>[x.name,x.id]));
     const taskRows=r.tasks.map(t=>({id:String(t.id),project_id:state.project.id,sprint_id:sprintId.get(t.sprint)||null,parent_id:t.parent_id||null,wbs:t.wbs||'',title:t.title,description:t.description||'',acceptance_criteria:t.done||'',status:t.status,priority:t.priority,delivery_mode:t.method||'Hybrid',start_date:t.start||null,due_date:t.finish||null,effort_hours:Number(t.effort||0),progress:Number(t.progress||0),assignee_id:t.assignee_id||state.members.find(m=>m.display_name===t.owner||m.email===t.owner)?.user_id||null}));
