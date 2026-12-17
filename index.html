@@ -27,6 +27,12 @@ aside{background:rgba(17,11,26,.7);border-right-color:#2c2037}
 .column{background:#120d19;border-color:#342640}.task{background:#1b1424;border-color:#382a45}.task:hover{border-color:#8254b8;box-shadow:0 8px 22px #08050d88}
 .count{background:#2b2036;color:#c6b5da}.prog i{background:linear-gradient(90deg,#ff782e,#8b5cf6)}
 .table th{color:#c0b4ce}.status{color:#38d7ac}
+#pdAuthGate{background:radial-gradient(ellipse at 80% 15%,rgba(124,58,237,.22),transparent 42%),rgba(7,4,13,.94);backdrop-filter:blur(10px)}
+#pdAuthGate .dialog{background:linear-gradient(145deg,#1b1325,#130d1b);border:1px solid #49315d;border-radius:22px;box-shadow:0 28px 90px #0009;padding:28px}
+#pdAuthGate .eyebrow{color:#c39aff}#pdAuthGate h2{letter-spacing:-.04em}
+#pdAuthGate button.primary{background:linear-gradient(105deg,#ff6b24,#b04edc 55%,#6546f5);border-color:transparent;min-height:46px;padding-inline:20px}
+#pdAuthGate input,#pdAuthGate select{background:#100b17;border-color:#453451;border-radius:10px;min-height:44px}
+#pdAuthGate input:focus,#pdAuthGate select:focus{border-color:#a56bea}
 @media(max-width:650px){aside{background:rgba(15,9,22,.97);border-bottom-color:#332540}.top{background:rgba(12,7,20,.97)}}
 </style></head>
 <body class="auth-pending"><header class="top"><div class="brand"><i></i>Project Desk</div><select class="project-select" id="projectPick" aria-label="Pilih workspace"><option>Memuat workspace…</option></select><input class="search" id="globalSearch" placeholder="Cari tugas, risiko, atau dokumen…"><div class="top-right"><button id="exportBtn">Ekspor</button><button class="primary" id="newBtn">＋ Buat</button><span id="accountBadge" class="pill">Belum masuk</span><div class="avatar" id="avatar">PD</div><button id="signOut">Keluar</button></div></header>
