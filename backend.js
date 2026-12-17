@@ -140,7 +140,7 @@
     const cached=localStorage.getItem(SESSION_KEY);
     if(!state.session&&cached){try{storeSession(JSON.parse(cached))}catch{localStorage.removeItem(SESSION_KEY)}}
     const signout=document.getElementById('signOut');
-    if(signout)signout.onclick=async()=>{try{if(token())await http('/auth/v1/logout',{method:'POST'})}catch{}storeSession(null);state.user=null;state.project=null;state.memberships=[];state.members=[];showGate('Masuk ke workspace','Masukkan email untuk menerima magic link.')};
+    if(signout)signout.onclick=async()=>{document.body.classList.add('auth-pending');try{if(token())await http('/auth/v1/logout',{method:'POST'})}catch{}storeSession(null);state.user=null;state.project=null;state.memberships=[];state.members=[];showGate('Masuk ke workspace','Masukkan email untuk menerima magic link.')};
     await afterLogin();
   }
   window.ProjectDeskBackend={initialize,loadProject,sync:syncData,recordSnapshot,attachTeamPanel,get user(){return state.user},get role(){return state.role},get project(){return state.project},get userId(){return state.user?.id},get members(){return state.members},friendlyRole};
