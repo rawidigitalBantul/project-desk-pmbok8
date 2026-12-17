@@ -67,8 +67,9 @@
   }
   function gateProjectPicker(){
     const el=document.getElementById('pdAuthGate');const panel=el.querySelector('#pdProjectList');panel.innerHTML='';
+    el.querySelector('#pdLoginForm').classList.add('hidden');
     if(state.memberships.length){el.querySelector('#pdCreateForm').classList.add('hidden');panel.innerHTML=`<h3 style="margin:18px 0 8px">Pilih workspace</h3>${state.memberships.map(m=>`<button class="pickProject" data-id="${esc(m.project_id)}" style="display:block;width:100%;margin:7px 0;text-align:left">${esc(m.project?.name||'Project')} · ${esc(friendlyRole(m.role))}</button>`).join('')}<button id="pdNewProject" class="ghost" style="margin-top:8px">＋ Buat proyek baru</button>`;panel.querySelectorAll('.pickProject').forEach(b=>b.onclick=()=>loadProject(b.dataset.id).catch(err=>showMessage(err.message)));panel.querySelector('#pdNewProject').onclick=()=>{el.querySelector('#pdCreateForm').classList.remove('hidden');el.querySelector('#pdProjectName').focus()}}
-    else el.querySelector('#pdCreateForm').classList.remove('hidden');
+    else {el.querySelector('#pdGateTitle').textContent='Buat workspace pertama';el.querySelector('#pdGateText').textContent=`Akun ${state.user.email} sudah terverifikasi. Buat workspace baru atau terima undangan dari anggota tim.`;el.querySelector('#pdGateMessage').textContent='';el.querySelector('#pdCreateForm').classList.remove('hidden')}
   }
   function showMessage(msg){const node=document.querySelector('#pdGateMessage');if(node)node.textContent=msg}
   async function createProject(name,methodology){
